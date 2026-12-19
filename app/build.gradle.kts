@@ -7,16 +7,21 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.etherealnymph.dimtap"
+        applicationId = "com.etherealnymph.dimtap.next"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 
@@ -31,4 +36,4 @@ android {
     }
 }
 
-// 没有第三方依赖：整个应用只有两个类和一个无界面 Activity。
+// Native Android only.

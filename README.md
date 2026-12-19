@@ -1,101 +1,42 @@
-# 一键熄屏 · DimTap
+# 一键熄屏 Next · DimTap
 
-<p align="center">
-  <strong>The smallest possible screen-off shortcut for Android.</strong><br>
-  <em>Tap the launcher icon, authenticate once, and lock the screen.</em>
+[下载 1.1.0 APK](https://etherealnymph.github.io/web-projects/portal/downloads.html#android)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
+
+首次轻触桌面图标会打开 Android 的设备管理员授权页。激活后，轻触图标会直接锁屏。
+
+DimTap is a launcher shortcut for screen locking. Long-press the icon for display preferences, without requesting device administrator access.
+
+Next 使用独立的应用 ID 和签名，可与旧版共同安装。数据和授权彼此独立。下载中心提供安装包及 SHA-256 校验值。
+
+<p>
+  <img src="preview/day.webp" width="260" alt="日间界面">
+  <img src="preview/night.webp" width="260" alt="夜间界面">
 </p>
 
-> **中文**：DimTap 是 DimScreen 的极简 companion app：没有主界面、没有网络、没有权限，只保留桌面图标一键熄屏。  
-> **English**: DimTap is the minimal companion to DimScreen: no main UI, no network, no declared permissions — only a launcher shortcut that locks the screen.
+*Android 14 模拟器截图。*
 
-## 亮点 Highlights
+## 使用与撤销
 
-- **一步完成 / One-step action**：首次激活设备管理员后，之后每次点击图标立即熄屏。
-- **极小体积 / Tiny footprint**：面向 Android 10–14，专注、快速、可审计。
-- **安全边界清晰 / Narrow security boundary**：只请求 `force-lock`，不涉及擦除数据、密码或摄像头。
+本应用只申请设备管理员的 `force-lock` 策略，不申请网络或无障碍权限。请确认激活页中显示的是「一键熄屏 Next」。如需悬浮球或快捷设置磁贴，可用 [DimScreen](https://github.com/Etherealnymph/DimScreen)。
 
-## English
+长按桌面图标，选择「显示设置」即可调整设置页和错误提示的外观。若启动器不显示长按快捷方式，可在 Android 的应用信息页查找应用设置入口。
 
-DimTap is a deliberately constrained Android utility for people who want a launcher icon that does exactly one thing. The transparent activity handles the first-time device-admin flow, waits for the result, calls `lockNow()`, and exits. Crash details are surfaced on screen instead of being silently swallowed.
+卸载前，进入系统设置中的「设备管理应用」，停用「一键熄屏 Next」。不同手机上的菜单名称可能略有不同。
 
-> 点击桌面图标 → 屏幕立刻熄灭。没有界面，没有其他功能。
+## 1.1.0 的变化
 
-版本 1.0.1：修复 1.0.0 在部分机型上“点开一闪而过、设备管理员页没打开”的问题。
+常规启动不再读取整套显示偏好。取消授权时直接退出，仅在系统已确认授权但状态尚未同步时重试一次。异常信息保留在应用私有目录，下次启动可以展开查看详情。
 
-原来的完整版 [DimScreen](../DimScreen) 保留不变，两个包名不同，可以同时安装。
+## 显示设置
 
-## 安装
+主题可选跟随系统、日间和夜间。字号支持跟随系统、90%、115% 和 130%。默认窗口大小可选自适应或 360、480、720 dp 的内容宽度上限，小屏和分屏会按可用空间缩小。选择会保存在本机。
 
-```
-DimTap/dist/DimTap-1.0.1.apk
-```
+## 在 Windows 构建
 
-```
-adb install -r DimTap/dist/DimTap-1.0.1.apk
-```
-
-- 包名：`com.etherealnymph.dimtap`
-- 版本：`1.0.1`（versionCode 2）
-- minSdk 29（Android 10）/ targetSdk 34（Android 14）
-- 大小：21,353 字节（约 21 KB）
-- 权限：**无**（没有任何 `uses-permission`）
-- SHA-256：`08a07acb19fc58819e0b51e2d50321d0ce9a26979a11cb3792138c336798fdcc`
-
-如果手机里装过 1.0.0，直接覆盖安装即可。
-
-## 第一次使用
-
-1. 点击桌面上的「一键熄屏」图标。
-2. 系统弹出设备管理员说明，点「激活」。
-3. 激活成功后**屏幕立即熄灭**，不需要再点第二次。
-4. 之后每次点击图标都是一步熄屏。
-
-## 1.0.1 改了什么
-
-1.0.0 使用的是 `Theme.NoDisplay`，并在 `onCreate()` 里立刻 `finish()`。部分系统会在系统激活页真正打开之前就把这个无窗口的 Activity 结束掉，用户看到的就是“闪退、没息屏”。
-
-1.0.1 的改动：
-
-- 换成 `Theme.Translucent.NoTitleBar` 的透明窗口（有真实窗口，不再是无窗口 Activity）。
-- 用 `startActivityForResult` 打开系统激活页，等结果返回；激活成功后直接调 `lockNow()` 熄屏。
-- 返回瞬间如果还查不到管理员状态，会延迟 250ms 再确认一次。
-- 任何异常不再让应用闪退，而是显示在屏幕上（可截图反馈）。
-- `DimApp` 会记录未捕获的崩溃堆栈，下次点图标时直接显示出来。
-
-## 实现
-
-```
-LockActivity     透明 Activity：已激活 → lockNow() → 退出；
-                 未激活 → 系统激活页 → 返回后熄屏
-AdminReceiver    只声明 force-lock 一项策略
-DimApp           崩溃堆栈记录
-```
-
-设备管理员只使用 `force-lock`（`res/xml/device_admin.xml`），不涉及数据擦除、密码、摄像头等能力。
-
-## 撤销 / 卸载
-
-设备管理员激活时系统会阻止直接卸载。先撤销：
-
-`设置 → 安全 → 设备管理应用 → 一键熄屏 → 取消激活`
-
-然后再正常卸载。
-
-## 构建
+需要 JDK 17、Android SDK Platform 34 和 Build-Tools 34.0.0。可在 Android Studio 打开项目，或使用 PowerShell 脚本。脚本使用 AAPT2、javac、R8、zipalign 和 apksigner，输出 `dist/DimTap-Next-1.1.0.apk`。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
+.\build-apk.ps1 -JdkPath $env:JAVA_HOME -SdkPath $env:ANDROID_HOME
 ```
 
-需要 JDK 17 与 Android SDK build-tools 34.0.0 / platform android-34。也可以直接用 Android Studio 打开 `DimTap/`。
-
-公开仓库不包含签名证书。侧载构建时请使用自己的 keystore，并通过 `APK_KEYSTORE_PASSWORD` 环境变量提供口令。
-
-## 验证
-
-- `aapt2` / `javac` / `d8` / `zipalign` / `apksigner` 全部通过，v3 签名校验通过。
-- `aapt2 dump badging`：0 个权限，`targetSdk 34`。
-- dex 中包含 `LockActivity`、`AdminReceiver`、`DimApp` 与 R 类。
-- 未在真机测试（当前环境没有 adb 设备 / 模拟器）。
-
-如果 1.0.1 仍然有问题，点开图标后会把上次的崩溃堆栈显示在屏幕上，截图发我即可定位。
+签名密钥别名为 `dimtap`。可使用 `APK_KEYSTORE_PATH` 指定密钥库，口令从 `APK_KEYSTORE_PASSWORD` 读取。默认路径是 `%LOCALAPPDATA%\Guanlan\AndroidSigning\DimTap\next.p12`。脚本也能读取同目录中由当前 Windows 用户通过 DPAPI 保护的 `password.dpapi`。请在仓库外保管签名文件，后续更新须沿用同一私钥。

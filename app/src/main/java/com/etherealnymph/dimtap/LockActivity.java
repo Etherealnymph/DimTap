@@ -3,19 +3,10 @@ package com.etherealnymph.dimtap;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
 
 /**
  * 没有界面的入口。
@@ -32,53 +23,81 @@ public class LockActivity extends Activity {
 
     private ComponentName admin;
     private DevicePolicyManager dpm;
+    private boolean awaitingGrant;
+    private Handler retry;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        admin = new ComponentName(this, AdminReceiver.class);
-        dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
-        if (showLastCrash()) {
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (((DimApp) getApplication()).hasCrashReport()) {
+            showError(null);
             return;
         }
-        run();
+        admin = new ComponentName(this, AdminReceiver.class);
+        dpm = getSystemService(DevicePolicyManager.class);
+        awaitingGrant = state != null && state.getBoolean("awaitingGrant");
+        if (!awaitingGrant) run();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        out.putBoolean("awaitingGrant", awaitingGrant);
+        super.onSaveInstanceState(out);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        run();
+        if (!awaitingGrant && retry == null && !isFinishing()) run();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_ADMIN) {
+        if (requestCode != REQUEST_ADMIN) return;
+        awaitingGrant = false;
+        if (resultCode != RESULT_OK) {
+            finish();
             return;
         }
-        if (isAdminActive()) {
-            lockNow();
-            return;
-        }
-        // 少数系统在返回的瞬间还没提交激活状态，稍等再确认一次。
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        confirmGrant(true);
+    }
+
+    // Only wait if Android confirmed the grant but has not published it yet.
+    private void confirmGrant(boolean allowRetry) {
+        if (isFinishing() || isDestroyed()) return;
+        try {
             if (isAdminActive()) {
                 lockNow();
+            } else if (allowRetry) {
+                retry = new Handler(Looper.getMainLooper());
+                retry.postDelayed(() -> confirmGrant(false), 250L);
             } else {
                 finish();
             }
-        }, 250L);
+        } catch (RuntimeException e) {
+            showError(e);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (retry != null) retry.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private void run() {
         try {
-            if (isAdminActive()) {
+            if (dpm == null) {
+                showError(new UnsupportedOperationException(getString(R.string.no_admin)));
+            } else if (isAdminActive()) {
                 lockNow();
             } else {
+                awaitingGrant = true;
                 requestAdmin();
             }
-        } catch (Throwable t) {
-            showError(t);
+        } catch (RuntimeException e) {
+            showError(e);
         }
     }
 
@@ -88,14 +107,7 @@ public class LockActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void lockNow() {
-        try {
-            if (dpm != null) {
-                dpm.lockNow();
-            }
-        } catch (Throwable t) {
-            showError(t);
-            return;
-        }
+        dpm.lockNow();
         finishAndRemoveTask();
         overridePendingTransition(0, 0);
     }
@@ -108,47 +120,11 @@ public class LockActivity extends Activity {
         startActivityForResult(intent, REQUEST_ADMIN);
     }
 
-    /** 上一次运行崩溃过：把堆栈直接显示出来，方便截图反馈。 */
-    private boolean showLastCrash() {
-        SharedPreferences sp = getSharedPreferences(DimApp.PREFS, Context.MODE_PRIVATE);
-        String trace = sp.getString(DimApp.KEY_CRASH, null);
-        if (trace == null || trace.isEmpty()) {
-            return false;
-        }
-        sp.edit().remove(DimApp.KEY_CRASH).apply();
-        showText(getString(R.string.crash_title) + "\n\n" + trace);
-        return true;
-    }
-
-    private void showError(Throwable t) {
-        String reason = t.getClass().getSimpleName();
-        if (t.getMessage() != null) {
-            reason += "：" + t.getMessage();
-        }
-        showText(getString(R.string.error_title) + "\n\n" + reason);
-    }
-
-    private void showText(String body) {
-        if (isFinishing() || isDestroyed()) {
-            return;
-        }
-        TextView view = new TextView(this);
-        view.setTextColor(Color.WHITE);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        view.setLineSpacing(dp(5), 1f);
-        view.setPadding(dp(20), dp(60), dp(20), dp(24));
-        view.setText(body + "\n\n" + getString(R.string.error_hint));
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.rgb(10, 12, 17));
-        scroll.addView(view, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(scroll);
-        Toast.makeText(this, R.string.error_title, Toast.LENGTH_LONG).show();
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    // Keep preference loading and UI inflation out of the regular lock path.
+    private void showError(RuntimeException error) {
+        Intent intent = new Intent(this, DisplayActivity.Failure.class);
+        if (error != null) intent.putExtra("reason", error.toString());
+        startActivity(intent);
+        finish();
     }
 }

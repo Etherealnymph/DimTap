@@ -2,37 +2,46 @@ package com.etherealnymph.dimtap;
 
 import android.app.Application;
 
+import java.io.File;
+import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.StringWriter;
+import java.nio.file.Files;
 
-/**
- * 把未捕获异常的堆栈写到本地，下一次启动时显示出来。
- * 这个应用没有界面，崩溃时如果只“闪一下”，用户和开发者都拿不到原因。
- */
-public class DimApp extends Application {
-
-    static final String PREFS = "crash";
-    static final String KEY_CRASH = "last";
+/** Store a local diagnostic only after a crash. Normal launches never parse preferences. */
+public final class DimApp extends Application {
+    private File report;
+    private boolean checked;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        final Thread.UncaughtExceptionHandler previous =
-                Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
-            try {
-                StringWriter writer = new StringWriter();
-                throwable.printStackTrace(new PrintWriter(writer));
-                getSharedPreferences(PREFS, MODE_PRIVATE)
-                        .edit()
-                        .putString(KEY_CRASH, writer.toString())
-                        .commit();
-            } catch (Throwable ignored) {
-                // 记录失败也不能影响系统原有的崩溃处理。
-            }
-            if (previous != null) {
-                previous.uncaughtException(thread, throwable);
+        Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try (PrintWriter out = new PrintWriter(openFileOutput("last-crash", MODE_PRIVATE))) {
+                error.printStackTrace(out);
+            } catch (IOException | RuntimeException ignored) {
+                // Let Android handle the original exception.
+            } finally {
+                if (previous != null) previous.uncaughtException(thread, error);
             }
         });
+    }
+
+    boolean hasCrashReport() {
+        if (checked) return false;
+        checked = true;
+        report = getFileStreamPath("last-crash");
+        return report.isFile();
+    }
+
+    String readReport() {
+        if (report == null) report = getFileStreamPath("last-crash");
+        try {
+            return new String(Files.readAllBytes(report.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException ignored) {
+            return "";
+        } finally {
+            report.delete();
+        }
     }
 }

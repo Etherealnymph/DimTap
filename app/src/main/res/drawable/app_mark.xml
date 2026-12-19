@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+
+    <path android:fillType="evenOdd"
+        android:pathData="M28 15A6 6 0 0 1 34 25A31 31 0 1 0 71 29A6 6 0 0 1 79 20A43 43 0 1 1 28 15Z
+M59 7Q63 4 62 10L56 36H70Q74 36 72 40L43 74Q40 77 40 72L45 49H30Q26 49 29 45Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0"
+                android:endX="108.91089" android:endY="89.10891"
+                android:startColor="#009AE4" android:centerColor="#6C78D2" android:endColor="#9F50A3" />
+        </aapt:attr>
+    </path>
+
+</vector>

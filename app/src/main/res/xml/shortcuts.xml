@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="display" android:icon="@drawable/app_mark"
+        android:shortcutShortLabel="@string/display_title">
+        <intent android:action="android.intent.action.APPLICATION_PREFERENCES"
+            android:targetClass="com.etherealnymph.dimtap.DisplayActivity"
+            android:targetPackage="com.etherealnymph.dimtap.next" />
+    </shortcut>
+</shortcuts>

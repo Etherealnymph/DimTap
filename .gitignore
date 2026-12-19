@@ -5,3 +5,8 @@ local.properties
 .idea/
 dist/
 keystore/
+*.p12
+*.jks
+*.keystore
+*.dpapi
+*.idsig

@@ -1,12 +1,12 @@
-# 一键熄屏 Next · DimTap
+# DimTap
 
-[下载 1.1.0 APK](https://etherealnymph.github.io/web-projects/portal/downloads.html#android)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
+[下载 1.1.1 APK](release/DimTap-1.1.1.apk)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
 
 首次轻触桌面图标会打开 Android 的设备管理员授权页。激活后，轻触图标会直接锁屏。
 
 DimTap is a launcher shortcut for screen locking. Long-press the icon for display preferences, without requesting device administrator access.
 
-Next 使用独立的应用 ID 和签名，可与旧版共同安装。数据和授权彼此独立。下载中心提供安装包及 SHA-256 校验值。
+沿用上一版的应用 ID 和签名，可覆盖升级。无 .next 后缀的早期版本仍为独立应用，数据和授权彼此独立。
 
 <p>
   <img src="preview/day.webp" width="260" alt="日间界面">
@@ -17,13 +17,13 @@ Next 使用独立的应用 ID 和签名，可与旧版共同安装。数据和�
 
 ## 使用与撤销
 
-本应用只申请设备管理员的 `force-lock` 策略，不申请网络或无障碍权限。请确认激活页中显示的是「一键熄屏 Next」。如需悬浮球或快捷设置磁贴，可用 [DimScreen](https://github.com/Etherealnymph/DimScreen)。
+本应用只申请设备管理员的 `force-lock` 策略，不申请网络或无障碍权限。请确认激活页中显示的是「DimTap」。如需悬浮球或快捷设置磁贴，可用 [DimScreen](https://github.com/Etherealnymph/DimScreen)。
 
 长按桌面图标，选择「显示设置」即可调整设置页和错误提示的外观。若启动器不显示长按快捷方式，可在 Android 的应用信息页查找应用设置入口。
 
-卸载前，进入系统设置中的「设备管理应用」，停用「一键熄屏 Next」。不同手机上的菜单名称可能略有不同。
+卸载前，进入系统设置中的「设备管理应用」，停用「DimTap」。不同手机上的菜单名称可能略有不同。
 
-## 1.1.0 的变化
+## 1.1.1 的变化
 
 常规启动不再读取整套显示偏好。取消授权时直接退出，仅在系统已确认授权但状态尚未同步时重试一次。异常信息保留在应用私有目录，下次启动可以展开查看详情。
 
@@ -33,10 +33,13 @@ Next 使用独立的应用 ID 和签名，可与旧版共同安装。数据和�
 
 ## 在 Windows 构建
 
-需要 JDK 17、Android SDK Platform 34 和 Build-Tools 34.0.0。可在 Android Studio 打开项目，或使用 PowerShell 脚本。脚本使用 AAPT2、javac、R8、zipalign 和 apksigner，输出 `dist/DimTap-Next-1.1.0.apk`。
+需要 JDK 17、Android SDK Platform 34 和 Build-Tools 34.0.0。可在 Android Studio 打开项目，或使用 PowerShell 脚本。脚本使用 AAPT2、javac、R8、zipalign 和 apksigner，输出 `dist/DimTap-1.1.1.apk`。
 
 ```powershell
 .\build-apk.ps1 -JdkPath $env:JAVA_HOME -SdkPath $env:ANDROID_HOME
 ```
 
 签名密钥别名为 `dimtap`。可使用 `APK_KEYSTORE_PATH` 指定密钥库，口令从 `APK_KEYSTORE_PASSWORD` 读取。默认路径是 `%LOCALAPPDATA%\Guanlan\AndroidSigning\DimTap\next.p12`。脚本也能读取同目录中由当前 Windows 用户通过 DPAPI 保护的 `password.dpapi`。请在仓库外保管签名文件，后续更新须沿用同一私钥。
+
+
+作者 [Etherealnymph](https://etherealnymph.github.io/web-projects/index.html)。在显示设置中轻点作者按钮即可打开主页。

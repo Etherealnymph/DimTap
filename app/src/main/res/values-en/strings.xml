@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Dim Tap Next</string>
-    <string name="admin_label">Dim Tap · Device admin Next</string>
-    <string name="admin_description">Lets Dim Tap lock the screen. Only the force-lock policy is used.</string>
+    <string name="app_name">DimTap</string>
+    <string name="admin_label">DimTap · Device admin</string>
+    <string name="admin_description">Lets DimTap lock the screen. Only the force-lock policy is used.</string>
     <string name="admin_explanation">Once enabled, tapping the launcher icon turns the screen off immediately. This grant is only used to lock the screen — no wipe, no password, nothing else.</string>
     <string name="enabled_hint">Enabled — tap the icon to turn the screen off</string>
     <string name="lock_failed">Could not lock the screen. Re-enable device admin in Settings.</string>

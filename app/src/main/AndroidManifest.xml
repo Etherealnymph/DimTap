@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 不申请任何运行时权限。 -->
+    <!-- 仅手动更新时联网和请求系统安装确认。 -->
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:name=".DimApp"
         android:allowBackup="false"
@@ -11,6 +13,10 @@
         android:roundIcon="@drawable/app_mark"
         android:supportsRtl="true"
         android:theme="@style/Theme.DimTap">
+        <activity android:name="io.github.etherealnymph.updates.AppUpdateActivity" android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+        <receiver android:name="io.github.etherealnymph.updates.AppUpdateActivity$Result" android:exported="false" />
 
         <!-- 点击桌面图标时启动；透明窗口，锁屏后立即退出。 -->
         <activity

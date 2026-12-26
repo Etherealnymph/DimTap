@@ -1,10 +1,14 @@
 # DimTap
 
-[下载 1.1.2 APK](release/DimTap-1.1.2.apk)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
+[下载 1.1.3 APK](release/DimTap-1.1.3.apk)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
 
 首次轻触桌面图标会打开 Android 的设备管理员授权页。激活后，轻触图标会直接锁屏。
 
 DimTap is a launcher shortcut for screen locking. Long-press the icon for display preferences, without requesting device administrator access.
+
+长按图标，进入「显示设置 → 检查更新」。若当前版本还没有该按钮，先下载安装上方的 APK 覆盖升级。业务数据保存在本机，锁屏操作无需联网。手动检查时读取 [更新清单](release/update.json)，选下载后校验大小、SHA-256、包名、签名及版本号，再交给系统确认。也可以在更新页选本地 APK。首次安装更新可能需要在系统设置中允许此来源安装应用。请勿卸载旧版。更新不上传个人数据。
+
+Updates are optional. Use **Check for updates** in settings to download or select a newer, same-signed APK. Confirm installation in Android to keep existing data.
 
 沿用上一版的应用 ID 和签名，可覆盖升级。无 .next 后缀的早期版本仍为独立应用，数据和授权彼此独立。
 
@@ -17,11 +21,15 @@ DimTap is a launcher shortcut for screen locking. Long-press the icon for displa
 
 ## 使用与撤销
 
-本应用只申请设备管理员的 `force-lock` 策略，不申请网络或无障碍权限。请确认激活页中显示的是「DimTap」。如需悬浮球或快捷设置磁贴，可用 [DimScreen](https://github.com/Etherealnymph/DimScreen)。
+设备管理员仅请求 `force-lock` 锁屏策略，不使用无障碍服务。只在手动更新时联网。请确认激活页中显示的是「DimTap」。如需悬浮球或快捷设置磁贴，可用 [DimScreen](https://github.com/Etherealnymph/DimScreen)。
 
 长按桌面图标，选择「显示设置」即可调整设置页和错误提示的外观。若启动器不显示长按快捷方式，可在 Android 的应用信息页查找应用设置入口。
 
 卸载前，进入系统设置中的「设备管理应用」，停用「DimTap」。不同手机上的菜单名称可能略有不同。
+
+## 1.1.3 的变化（2026-12-26）
+
+增加手动更新、在本机选择 APK 和系统安装确认。检查版本不会自动下载或安装。
 
 ## 1.1.2 的变化（2026-12-26）
 

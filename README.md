@@ -1,6 +1,6 @@
 # DimTap
 
-[下载 1.1.1 APK](release/DimTap-1.1.1.apk)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
+[下载 1.1.2 APK](release/DimTap-1.1.2.apk)　·　Android 10 及以上　·　`com.etherealnymph.dimtap.next`
 
 首次轻触桌面图标会打开 Android 的设备管理员授权页。激活后，轻触图标会直接锁屏。
 
@@ -22,6 +22,10 @@ DimTap is a launcher shortcut for screen locking. Long-press the icon for displa
 长按桌面图标，选择「显示设置」即可调整设置页和错误提示的外观。若启动器不显示长按快捷方式，可在 Android 的应用信息页查找应用设置入口。
 
 卸载前，进入系统设置中的「设备管理应用」，停用「DimTap」。不同手机上的菜单名称可能略有不同。
+
+## 1.1.2 的变化（2026-12-26）
+
+显示设置列出安装包版本号、该版更新日期和作者主页入口。版本信息来自已安装的应用，日期来自 `res/values/release.xml` 中的发布记录。自定义版本与记录不符时，日期显示为待确认。
 
 ## 1.1.1 的变化
 
